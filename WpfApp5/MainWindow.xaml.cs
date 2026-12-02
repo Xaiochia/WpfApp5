@@ -20,6 +20,11 @@ namespace WpfApp5
         List<Teacher> teachers = new List<Teacher>();
         List<Course> courses = new List<Course>();
         List<Record> records = new List<Record>();
+
+        Student selectedStudent = null;
+        Teacher selectedTeacher = null;
+        Course selectedCourse = null;
+        Record selectedRecord = null;
         public MainWindow()
         {
             InitializeComponent();
@@ -55,6 +60,9 @@ namespace WpfApp5
             teachers.Add(teacher2);
             teachers.Add(teacher3);
 
+            // 將課程加入 TreeView
+            TeacherTreeView.ItemsSource = teachers;
+
             // 將所有課程加入 courses 列表
             foreach (var teacher in teachers)
             {
@@ -64,6 +72,63 @@ namespace WpfApp5
                 }
             }
             CourseListBox.ItemsSource = courses;
+        }
+
+        private void StudentComboBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            selectedStudent = StudentComboBox.SelectedItem as Student;
+            StatusTextBlock.Text = $"已選擇學生: {selectedStudent.StudentName}";
+        }
+
+        private void TeacherTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {
+            if (TeacherTreeView.SelectedItem is Teacher)
+            {
+                selectedTeacher = TeacherTreeView.SelectedItem as Teacher;
+                StatusTextBlock.Text = $"已選擇教師: {selectedTeacher.TeacherName}";
+            }
+            if (TeacherTreeView.SelectedItem is Course)
+            {
+                selectedCourse = TeacherTreeView.SelectedItem as Course;
+                StatusTextBlock.Text = $"已選擇課程: {selectedCourse.CourseName}";
+            }
+        }
+
+        private void CourseListBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            selectedCourse = CourseListBox.SelectedItem as Course;
+            if (selectedCourse != null)
+            {
+                StatusTextBlock.Text = $"已選擇課程: {selectedCourse.CourseName}";
+            }
+        }
+
+        private void AddCourseButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (selectedStudent == null || selectedCourse == null)
+            {
+                MessageBox.Show("請先選擇學生和課程！", "錯誤", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            else
+            {
+                Record newRecord = new Record
+                {
+                    SelectedStudent = selectedStudent,
+                    SelectedCourse = selectedCourse
+                };
+
+                foreach (Record r in records)
+                {
+                    if (r.Equals(newRecord))
+                    {
+                        MessageBox.Show("此學生已選擇此課程！", "錯誤", MessageBoxButton.OK, MessageBoxImage.Error);
+                        return; 
+                    }
+                }
+                records.Add(newRecord);
+                RecordListView.ItemsSource = records;
+                RecordListView.Items.Refresh();
+            }
         }
     }
 }

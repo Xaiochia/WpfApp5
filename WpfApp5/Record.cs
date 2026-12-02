@@ -10,5 +10,15 @@ namespace WpfApp5
     {
         public Student SelectedStudent { get; set; }
         public Course SelectedCourse { get; set; }
+        public bool Equals(Record recoed)
+        {
+            return SelectedStudent.StudentId == recoed.SelectedStudent.StudentId &&
+                   SelectedCourse.CourseName == recoed.SelectedCourse.CourseName;
+        }
+
+        public override string ToString()
+        {
+            return $"{SelectedStudent.StudentName} / {SelectedCourse.CourseName} {SelectedCourse.Points} {SelectedCourse.Tutor.TeacherName}";
+        }
     }
 }
